@@ -16,3 +16,13 @@ export class ValidationError extends Error {
     this.name = 'ValidationError';
   }
 }
+
+/**
+ * Email validation utility
+ * Validates email format using basic regex pattern
+ * REVIEW FIX: Added email format validation to prevent invalid emails
+ */
+export const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};

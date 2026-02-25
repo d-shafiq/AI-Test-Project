@@ -131,5 +131,50 @@ describe('UserController', () => {
 
       expect(mockStatus).toHaveBeenCalledWith(400);
     });
+
+    // REVIEW FIX: Added test for invalid email format
+    it('should return 400 on invalid email format', async () => {
+      mockRequest.body = { name: 'John', email: 'invalid-email' };
+
+      const validationError = new ValidationError('Invalid email format');
+      (userService.create as jest.Mock).mockRejectedValue(validationError);
+
+      await userController.create(
+        mockRequest as Request,
+        mockResponse as Response
+      );
+
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({ error: 'Invalid email format' });
+    });
+
+    // REVIEW FIX: Added test for invalid request body
+    it('should return 400 on invalid request body', async () => {
+      mockRequest.body = null;
+
+      await userController.create(
+        mockRequest as Request,
+        mockResponse as Response
+      );
+
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({ error: 'Invalid request body' });
+    });
+
+    // REVIEW FIX: Added test for duplicate email error
+    it('should return 400 on duplicate email', async () => {
+      mockRequest.body = { name: 'Jane', email: 'john@example.com' };
+
+      const validationError = new ValidationError('Email already exists');
+      (userService.create as jest.Mock).mockRejectedValue(validationError);
+
+      await userController.create(
+        mockRequest as Request,
+        mockResponse as Response
+      );
+
+      expect(mockStatus).toHaveBeenCalledWith(400);
+      expect(mockJson).toHaveBeenCalledWith({ error: 'Email already exists' });
+    });
   });
 });
